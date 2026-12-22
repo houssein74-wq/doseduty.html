@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DoseDuty</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       background:#EFECE8;color:#1B1B1F;-webkit-font-smoothing:antialiased}
+  #root{max-width:440px;margin:0 auto;min-height:100vh;background:#FBF9F7;position:relative;
+        display:flex;flex-direction:column;box-shadow:0 0 80px rgba(30,20,20,.12)}
+
+  /* ---------- header ---------- */
+  .top{position:sticky;top:0;z-index:30;
+       background:linear-gradient(135deg,#E5372F 0%,#C22019 100%);color:#fff;
+       padding:14px 18px 16px;display:flex;align-items:center;justify-content:space-between;
+       border-radius:0 0 26px 26px;box-shadow:0 10px 30px -14px rgba(226,55,47,.9)}
+  .brand{display:flex;align-items:center;gap:11px}
+  .mark{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);
+        display:grid;place-items:center;flex-shrink:0}
+  .mark svg{width:18px;height:18px}
+  .bname{font-size:16px;font-weight:750;letter-spacing:-.2px}
+  .brole{font-size:11px;opacity:.82;margin-top:1px}
+  .lang{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#fff;
+        border-radius:10px;padding:7px 11px;font-size:11px;font-weight:750;letter-spacing:.08em;
+        cursor:pointer}
+
+  /* ---------- layout ---------- */
+  main{flex:1;padding:18px 16px 108px}
+  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;
+      background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid #EDEBE8;
+      display:grid;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:30}
+  nav button{background:none;border:0;font:inherit;font-size:9.5px;font-weight:600;color:#A9A6A1;
+             display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;
+             cursor:pointer;border-radius:12px;transition:.15s}
+  nav button .ico{display:block;width:20px;height:20px}
+  nav button .ico svg{width:20px;height:20px}
+  nav button.on{color:#E5372F}
+
+  /* ---------- primitives ---------- */
+  .sec{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+       color:#B0AEA8;margin:22px 4px 10px}
+  .sec:first-child{margin-top:4px}
+
+  .searchbox{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #EDEBE8;
+    border-radius:16px;padding:13px 14px;margin-bottom:16px;transition:.15s;
+    box-shadow:0 1px 2px rgba(20,20,25,.03),0 8px 22px -16px rgba(20,20,25,.2)}
+  .searchbox svg{width:18px;height:18px;color:#C4C0BA;flex-shrink:0}
+  .searchbox input{flex:1;border:0;outline:0;font:inherit;font-size:15px;background:transparent;color:#1B1B1F}
+  .searchbox input::placeholder{color:#B5B1AB}
+  .searchbox:focus-within{border-color:#E5372F;box-shadow:0 0 0 3px rgba(229,55,47,.1)}
+
+  .row{width:100%;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EDEBE8;
+    border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;text-align:left;font:inherit;
+    color:inherit;box-shadow:0 1px 2px rgba(20,20,25,.03);transition:.15s}
+  .row:active{transform:scale(.995);border-color:#E0DCD6}
+  .row.static{cursor:default}
+  .row.static:active{transform:none}
+  .row-main{flex:1;min-width:0}
+  .row-title{font-size:14.5px;font-weight:650}
+  .row-sub{font-size:12px;color:#8A8A94;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chev{color:#D6D2CC;font-size:20px;line-height:1}
+
+  .card{background:#fff;border:1px solid #EDEBE8;border-radius:18px;padding:16px;margin-bottom:12px;
+    box-shadow:0 1px 2px rgba(20,20,25,.03),0 12px 30px -20px rgba(20,20,25,.22)}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .ct{font-size:14.5px;font-weight:650}
+  .cs{font-size:12px;color:#8A8A94;margin-top:3px;line-height:1.45}
+
+  .badge{font-size:10.5px;font-weight:750;padding:5px 10px;border-radius:20px;white-space:nowrap;
+         letter-spacing:.02em}
+  .badge.open{background:#EDF9E5;color:#4E9A32}
+  .badge.duty{background:linear-gradient(135deg,#9BDB6C,#6FBF43);color:#123D05}
+  .badge.closed{background:#F3F1EF;color:#A09C97}
+
+  .meta{display:flex;gap:22px;margin:13px 0 14px;padding-top:13px;border-top:1px dashed #EDEBE8}
+  .kv{font-size:11px;color:#A09C97;display:flex;flex-direction:column;gap:4px}
+  .kv b{font-size:13px;color:#1B1B1F;font-weight:650}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px;font-weight:750;
+        letter-spacing:.06em;color:#E5372F}
+
+  .btn{width:100%;border:0;border-radius:14px;padding:13px;font:inherit;font-size:14.5px;
+       font-weight:650;cursor:pointer;transition:.15s}
+  .btn.primary{background:linear-gradient(135deg,#E5372F,#C22019);color:#fff;
+    box-shadow:0 8px 20px -10px rgba(226,55,47,.9)}
+  .btn.primary:active{transform:translateY(1px);box-shadow:0 4px 12px -8px rgba(226,55,47,.9)}
+  .btn.green{background:#EDF9E5;color:#4E9A32}
+  .btn.green:active{background:#DFF3D2}
+  .btn.ghost{background:#F3F1EF;color:#7A7772}
+  .btn.outline{background:#fff;border:1.5px solid #EDEBE8;color:#1B1B1F}
+  .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+  .banner{border-radius:14px;padding:12px 14px;font-size:12.5px;margin-bottom:14px;line-height:1.5}
+  .banner.ok{background:#EDF9E5;color:#3F8228}
+  .banner.info{background:#FDECEA;color:#9C1D15}
+  .banner.warn{background:#FFF4E5;color:#8A5300}
+
+  .hero{border-radius:20px;padding:20px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+  .hero.green{background:linear-gradient(135deg,#5FB13A 0%,#2F6B1E 100%);
+    box-shadow:0 14px 34px -18px rgba(78,154,50,.9)}
+  .hero.red{background:linear-gradient(135deg,#E5372F 0%,#B81B14 100%);
+    box-shadow:0 14px 34px -18px rgba(229,55,47,.9)}
+  .hero.dark{background:linear-gradient(135deg,#3A3A40 0%,#1B1B1F 100%);
+    box-shadow:0 14px 34px -18px rgba(27,27,31,.7)}
+  .hero-lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.88;font-weight:750}
+  .hero-nm{font-size:20px;font-weight:750;margin:7px 0 4px;letter-spacing:-.3px}
+  .hero-ad{font-size:12.5px;opacity:.92}
+  .hero-st{margin-top:16px;background:rgba(255,255,255,.2);border-radius:12px;padding:10px 13px;
+           font-size:12.5px}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .stats.three{grid-template-columns:1fr 1fr 1fr}
+  .stat{background:#fff;border:1px solid #EDEBE8;border-radius:16px;padding:15px;
+        box-shadow:0 1px 2px rgba(20,20,25,.03)}
+  .sn{font-size:22px;font-weight:750;letter-spacing:-.5px}
+  .sl{font-size:11px;color:#8A8A94;margin-top:3px;line-height:1.35}
+
+  .rota{display:flex;gap:6px}
+  .rota-day{flex:1;text-align:center;background:#fff;border:1px solid #EDEBE8;border-radius:12px;
+            padding:9px 3px;font-size:9.5px;color:#8A8A94;overflow:hidden}
+  .rota-day.today{border-color:#9BDB6C;background:#EDF9E5}
+  .rota-day b{display:block;font-size:11px;color:#1B1B1F;margin-bottom:3px}
+  .rota-day span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .plan{background:#fff;border:1.5px solid #EDEBE8;border-radius:18px;padding:16px;margin-bottom:11px;
+        transition:.15s}
+  .plan.on{border-color:#E5372F;background:#FFF8F7;box-shadow:0 12px 30px -20px rgba(226,55,47,.6)}
+  .plan-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+  .plan-n{font-size:14.5px;font-weight:700}
+  .plan-p{font-size:12.5px;color:#E5372F;font-weight:700;white-space:nowrap}
+  .plan-f{font-size:12px;color:#8A8A94;line-height:1.65;margin-bottom:13px}
+
+  .refill{background:#fff;border:1px solid #EDEBE8;border-radius:16px;padding:14px;margin-bottom:10px;
+          box-shadow:0 1px 2px rgba(20,20,25,.03)}
+  .refill-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+  .switch{width:44px;height:26px;border-radius:14px;background:#E4E0DB;position:relative;
+          cursor:pointer;border:0;padding:0;flex-shrink:0;transition:.2s}
+  .switch.on{background:#9BDB6C}
+  .switch i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;
+            transition:.2s;box-shadow:0 1px 3px rgba(20,20,25,.25)}
+  .switch.on i{left:21px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .chip{font-size:11px;background:#EDF9E5;color:#3F8228;padding:5px 10px;border-radius:20px;font-weight:600}
+
+  .empty{text-align:center;color:#A09C97;font-size:13px;padding:40px 20px;line-height:1.65}
+
+  /* ---------- import ---------- */
+  .drop{border:2px dashed #E0DCD6;border-radius:20px;padding:30px 18px;text-align:center;
+        background:#fff;margin-bottom:14px;transition:.15s}
+  .drop.over{border-color:#E5372F;background:#FFF8F7}
+  .drop-ico{width:46px;height:46px;border-radius:14px;background:#FDECEA;color:#E5372F;
+            display:grid;place-items:center;margin:0 auto 13px}
+  .drop-ico svg{width:23px;height:23px}
+  .drop-t{font-size:14.5px;font-weight:650}
+  .drop-s{font-size:12px;color:#8A8A94;margin-top:5px;line-height:1.5}
+
+  .imp-row{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #EDEBE8;
+           border-radius:14px;padding:12px 13px;margin-bottom:8px}
+  .imp-row.bad{border-color:#F5C6C3;background:#FFF9F8}
+  .imp-main{flex:1;min-width:0}
+  .imp-name{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .imp-meta{font-size:11.5px;color:#8A8A94;margin-top:2px}
+  .imp-badge{font-size:10px;font-weight:750;padding:4px 9px;border-radius:20px;white-space:nowrap}
+  .imp-badge.ok{background:#EDF9E5;color:#4E9A32}
+  .imp-badge.bad{background:#FDECEA;color:#C22019}
+
+  .qty-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .qty-input{width:56px;border:1px solid #EDEBE8;border-radius:10px;padding:8px 6px;font:inherit;
+             font-size:13.5px;text-align:center;outline:0;background:#fff;color:#1B1B1F}
+  .qty-input:focus{border-color:#E5372F;box-shadow:0 0 0 3px rgba(229,55,47,.1)}
+  .low{font-size:10px;color:#B25E00;background:#FFF4E5;padding:3px 7px;border-radius:12px;font-weight:700}
+
+  /* ---------- auth ---------- */
+  .authhero{background:linear-gradient(150deg,#E5372F 0%,#B81B14 100%);color:#fff;
+            padding:52px 26px 40px;border-radius:0 0 32px 32px;position:relative}
+  .authhero .mark.big{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);
+                      margin-bottom:18px}
+  .authhero .mark.big svg{width:26px;height:26px}
+  .authhero h1{margin:0;font-size:28px;letter-spacing:-.8px;font-weight:780}
+  .authhero p{margin:8px 0 0;font-size:13.5px;opacity:.9;line-height:1.55;max-width:290px}
+  .authhero .lang{position:absolute;top:18px;right:18px}
+  .authbody{padding:22px 20px 40px}
+
+  .rolecard{width:100%;display:flex;align-items:center;gap:13px;border:1.5px solid #EDEBE8;
+    border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;background:#fff;text-align:left;
+    font:inherit;color:inherit;transition:.15s}
+  .rolecard.on{border-color:#E5372F;background:#FFF8F7}
+  .radio{width:20px;height:20px;border-radius:50%;border:2px solid #DCD8D3;flex-shrink:0;
+         display:grid;place-items:center;transition:.15s}
+  .rolecard.on .radio{border-color:#E5372F}
+  .rolecard.on .radio::after{content:'';width:9px;height:9px;border-radius:50%;background:#E5372F}
+  .rt{font-size:14px;font-weight:650}
+  .rs{font-size:12px;color:#8A8A94;margin-top:2px}
+
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:10.5px;font-weight:750;color:#A09C97;margin-bottom:6px;
+               letter-spacing:.09em;text-transform:uppercase}
+  .field input{width:100%;border:1px solid #EDEBE8;border-radius:14px;padding:13px 14px;font:inherit;
+    font-size:14.5px;outline:0;background:#fff;color:#1B1B1F;transition:.15s}
+  .field input:focus{border-color:#E5372F;box-shadow:0 0 0 3px rgba(229,55,47,.1)}
+  .field input::placeholder{color:#B5B1AB}
+
+  select{width:100%;border:1px solid #EDEBE8;border-radius:14px;padding:13px 14px;font:inherit;
+         font-size:14.5px;background:#fff;color:#1B1B1F;outline:0;margin-bottom:11px}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#1B1B1F;color:#fff;
+    font-size:12.5px;padding:11px 17px;border-radius:24px;z-index:99;opacity:0;transition:.25s;
+    pointer-events:none;max-width:84%;text-align:center;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;bottom:104px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DoseDuty — v3
+   + CSV upload flow
+   + pharmacy stock management with quantities
+   + pharmacy switcher for demo
+   Data layer is SIMULATED. Swap stockOf / dutyId for real APIs.
+   ============================================================ */
+
+/* ---------- i18n ---------- */
+const I18N = {
+  en: {
+    brand:'DoseDuty', tagline:'Your prescription, found, reserved, delivered.',
+    roleTitle:'I am a…',
+    role_client:'Patient', role_client_desc:'Find and reserve my medicine',
+    role_pharmacy:'Pharmacy', role_pharmacy_desc:'Manage reservations and stock',
+    role_clinic:'Clinic', role_clinic_desc:'Manage patient prescriptions',
+    authName:'Full name', authEmail:'Email', authContinue:'Continue',
+    authPlaceholderName:'Anna Rossi', authPlaceholderEmail:'anna@example.com',
+    authError:'Enter your name and a valid email',
+
+    navFind:'Find', navDuty:'Duty', navOrders:'Orders', navRefills:'Refills', navAccount:'Account',
+    navHome:'Home', navReservations:'Reservations', navStock:'Stock', navImport:'Import',
+    navPatients:'Patients',
+
+    searchPlaceholder:'Search a medicine or molecule',
+    cCommon:'Common prescriptions', cResults:'{n} result{s}',
+    cNoMatch:'No medicine matches “{q}”. Try the molecule name.',
+    cNoStock:'No participating pharmacy currently stocks this. We will alert you as soon as one does.',
+    cSupplyOne:'{n} pharmacy can supply this right now.',
+    cSupplyMany:'{n} pharmacies can supply this right now.',
+    cClosedBanner:'Pharmacies with stock are closed. The duty pharmacy is shown first.',
+    cOnlyDuty:'It is {time} — most pharmacies are closed. {name} is on duty tonight.',
+
+    stock:'Stock', price:'Price', today:'Today', units:'units',
+    reserve:'Reserve & pay', reservePlus:'Reserve & pay · Plus', closedNow:'Closed now',
+    badgeOpen:'Open', badgeDuty:'On duty', badgeClosed:'Closed', closedToday:'Closed today',
+
+    dutyTitle:'On duty today', dutyNext7:'Next 7 nights', dutyToday:'Today',
+    dutyNight:'Open all night',
+    dutyNote:'Duty rotas are published by the local health authority. DoseDuty keeps the one that applies to your address.',
+    dutyStocks:'The duty pharmacy stocks {n} of your refill medicines: {list}',
+
+    ordersTitle:'Your reservations',
+    ordersEmpty:'No reservations yet. Search a medicine and reserve it — the pharmacy will hold it for 24 hours.',
+    pickupCode:'Pickup code', total:'Total', cancel:'Cancel reservation',
+    reserved:'Reserved', ready:'Ready',
+
+    refillsInfo:'Auto-refill checks stock before you run out and reserves the pack at the nearest open pharmacy.',
+    refillsChronicOnly:'Available on the Chronic plan.',
+    refillsTitle:'Your refills', refillsNone:'No refills tracked yet.',
+    refillsAdd:'Add a medicine', refillsTrack:'Track this medicine',
+    refillsEvery:'Every {n} days · next {d}',
+    refillsTracked:'Refill tracked — we will reserve it before you run out',
+    refillsAlready:'Already tracked',
+    refillsChronicFeature:'Auto-refill is a Chronic plan feature',
+
+    accountSubscription:'Subscription', currentPlan:'Current plan',
+    choosePlan:'Choose {p}', downgrade:'Downgrade',
+    demoNote:'Demo build — pharmacy inventory, duty rota and payments are simulated locally.',
+    signOut:'Sign out',
+    planUpdated:'Plan updated',
+    toastPlanFeature:'Reservations are part of DoseDuty Plus',
+    toastReservedAt:'Reserved at {p} · hold for 24 h',
+    toastCancelled:'Reservation cancelled',
+
+    form_capsules:'Capsules', form_tablets:'Tablets', form_pen:'Pre-filled pen',
+    form_inhaler:'Inhaler', chronicTag:'chronic',
+
+    planFree:'Free', planFreePrice:'€0',
+    planFreeDesc:'Pharmacy map, duty rota and stock search. Reservations are not included.',
+    planPlus:'DoseDuty Plus', planPlusPrice:'€4.99 / month',
+    planPlusDesc:'Unlimited reservations, real-time stock alerts, priority matching, caregiver mode.',
+    planChronic:'DoseDuty Chronic', planChronicPrice:'€7.99 / month',
+    planChronicDesc:'Everything in Plus, plus automatic refill reservations and adherence nudges.',
+
+    phHome:'Dashboard', phDutyOn:'On duty tonight', phDutyOff:'Not on duty tonight',
+    phIncoming:'Incoming reservations',
+    phIncomingCount:'{n} new reservation{s} waiting',
+    phNoIncoming:'No reservations waiting.',
+    phStockTitle:'Stock', phInStock:'In stock', phOutStock:'Out of stock',
+    phConfirm:'Mark as ready', phReady:'Ready for pickup',
+    phPlans:'Pharmacy plans',
+    phPlanStarter:'Starter', phPlanStarterPrice:'€29 / month',
+    phPlanStarterDesc:'Listing, stock synchronisation, reservations inbox.',
+    phPlanPro:'Pro', phPlanProPrice:'€59 / month',
+    phPlanProDesc:'Priority matching, duty scheduling, analytics.',
+    phPlanMulti:'Multi-store', phPlanMultiPrice:'€99 / month',
+    phPlanMultiDesc:'Multiple locations, staff accounts, API access.',
+
+    pSwitchPharmacy:'Demo — acting as',
+    pStockSearch:'Search stock',
+    pStockIn:'In stock', pStockLow:'Low stock', pStockOut:'Out of stock',
+    pStockReserved:'reserved', pStockEmpty:'No medicine matches your search.',
+    pStockLowBadge:'Low stock',
+
+    pImportTitle:'Import stock from CSV',
+    pImportIntro:'Upload a CSV exported from your pharmacy software. Rows are matched to the DoseDuty catalogue by medicine name or molecule.',
+    pImportCols:'Columns: medicine_name, molecule, form, quantity, price, in_stock',
+    pImportDrop:'Drop your CSV here',
+    pImportDropSub:'or choose a file from your device',
+    pImportChoose:'Choose CSV file',
+    pImportTemplate:'Download template',
+    pImportSample:'Load sample data',
+    pImportParsed:'{n} rows parsed from {file}',
+    pImportMatched:'{n} matched',
+    pImportUnmatched:'{n} unmatched',
+    pImportUnmatchedNote:'Unmatched rows will be skipped. Check the medicine name or molecule spelling.',
+    pImportConfirm:'Import {n} rows',
+    pImportCancel:'Cancel',
+    pImportChooseAnother:'Choose another file',
+    pImportApplied:'{n} rows imported',
+    pImportBadType:'Please choose a .csv file',
+    pImportTooBig:'File is too large (max 2 MB)',
+    pImportParseError:'Could not read this file',
+    pImportEmpty:'The file is empty or has no data rows',
+    pImportNoHeader:'No medicine column found. Expected a column like medicine_name or molecule.',
+    pImportStatusOk:'Ready', pImportStatusBad:'Skipped',
+    pImportUnits:'units',
+
+    clHome:'Dashboard', clPatients:'Patients', clActiveRx:'Active prescriptions',
+    clDutyNow:'Duty pharmacy now', clPatientsTitle:'Your patients',
+    clMeds:'medicines', clAge:'years old',
+    clPlans:'Clinic plans',
+    clPlanPractice:'Practice', clPlanPracticePrice:'€19 / month',
+    clPlanPracticeDesc:'Up to 3 prescribers, patient medicine lists.',
+    clPlanClinic:'Clinic', clPlanClinicPrice:'€49 / month',
+    clPlanClinicDesc:'Unlimited prescribers, bulk prescriptions, duty coordination.',
+    clPlanNetwork:'Network', clPlanNetworkPrice:'€99 / month',
+    clPlanNetworkDesc:'Multi-site, API, priority support.'
+  },
+
+  fr: {
+    brand:'DoseDuty', tagline:'Votre ordonnance, trouvée, réservée, livrée.',
+    roleTitle:'Je suis…',
+    role_client:'Patient', role_client_desc:'Trouver et réserver mes médicaments',
+    role_pharmacy:'Pharmacie', role_pharmacy_desc:'Gérer les réservations et le stock',
+    role_clinic:'Clinique', role_clinic_desc:'Gérer les ordonnances des patients',
+    authName:'Nom complet', authEmail:'E-mail', authContinue:'Continuer',
+    authPlaceholderName:'Anna Rossi', authPlaceholderEmail:'anna@exemple.fr',
+    authError:'Saisissez votre nom et un e-mail valide',
+
+    navFind:'Trouver', navDuty:'Garde', navOrders:'Commandes', navRefills:'Renouvellements',
+    navAccount:'Compte', navHome:'Accueil', navReservations:'Réservations', navStock:'Stock',
+    navImport:'Importer', navPatients:'Patients',
+
+    searchPlaceholder:'Rechercher un médicament ou une molécule',
+    cCommon:'Ordonnances courantes', cResults:'{n} résultat{s}',
+    cNoMatch:'Aucun médicament ne correspond à « {q} ». Essayez le nom de la molécule.',
+    cNoStock:'Aucune pharmacie partenaire ne dispose de ce médicament pour le moment. Nous vous alerterons dès que ce sera le cas.',
+    cSupplyOne:'{n} pharmacie peut fournir ce médicament maintenant.',
+    cSupplyMany:'{n} pharmacies peuvent fournir ce médicament maintenant.',
+    cClosedBanner:'Les pharmacies qui ont du stock sont fermées. La pharmacie de garde est affichée en premier.',
+    cOnlyDuty:'Il est {time} — la plupart des pharmacies sont fermées. {name} est de garde cette nuit.',
+
+    stock:'Stock', price:'Prix', today:'Aujourd’hui', units:'unités',
+    reserve:'Réserver et payer', reservePlus:'Réserver et payer · Plus', closedNow:'Fermée',
+    badgeOpen:'Ouverte', badgeDuty:'De garde', badgeClosed:'Fermée',
+    closedToday:'Fermée aujourd’hui',
+
+    dutyTitle:'De garde aujourd’hui', dutyNext7:'Les 7 prochaines nuits', dutyToday:'Aujourd’hui',
+    dutyNight:'Ouverte toute la nuit',
+    dutyNote:'Les gardes sont publiées par l’agence régionale de santé. DoseDuty conserve celle qui s’applique à votre adresse.',
+    dutyStocks:'La pharmacie de garde dispose de {n} de vos médicaments renouvelables : {list}',
+
+    ordersTitle:'Vos réservations',
+    ordersEmpty:'Aucune réservation. Recherchez un médicament et réservez-le — la pharmacie le gardera 24 heures.',
+    pickupCode:'Code de retrait', total:'Total', cancel:'Annuler la réservation',
+    reserved:'Réservée', ready:'Prête',
+
+    refillsInfo:'Le renouvellement automatique vérifie le stock avant que vous soyez à court et réserve la boîte dans la pharmacie ouverte la plus proche.',
+    refillsChronicOnly:'Disponible avec l’offre Chronic.',
+    refillsTitle:'Vos renouvellements', refillsNone:'Aucun renouvellement suivi.',
+    refillsAdd:'Ajouter un médicament', refillsTrack:'Suivre ce médicament',
+    refillsEvery:'Tous les {n} jours · prochain {d}',
+    refillsTracked:'Renouvellement suivi — nous réserverons avant que vous soyez à court',
+    refillsAlready:'Déjà suivi',
+    refillsChronicFeature:'Le renouvellement automatique est réservé à l’offre Chronic',
+
+    accountSubscription:'Abonnement', currentPlan:'Offre actuelle',
+    choosePlan:'Choisir {p}', downgrade:'Rétrograder',
+    demoNote:'Version démo — le stock des pharmacies, les gardes et les paiements sont simulés localement.',
+    signOut:'Se déconnecter',
+    planUpdated:'Offre mise à jour',
+    toastPlanFeature:'Les réservations font partie de DoseDuty Plus',
+    toastReservedAt:'Réservé chez {p} · gardé 24 h',
+    toastCancelled:'Réservation annulée',
+
+    form_capsules:'Gélules', form_tablets:'Comprimés', form_pen:'Stylo prérempli',
+    form_inhaler:'Inhalateur', chronicTag:'chronique',
+
+    planFree:'Gratuit', planFreePrice:'0 €',
+    planFreeDesc:'Carte des pharmacies, gardes et recherche de stock. Les réservations ne sont pas incluses.',
+    planPlus:'DoseDuty Plus', planPlusPrice:'4,99 € / mois',
+    planPlusDesc:'Réservations illimitées, alertes de stock en temps réel, matching prioritaire, mode aidant.',
+    planChronic:'DoseDuty Chronic', planChronicPrice:'7,99 € / mois',
+    planChronicDesc:'Tout Plus, plus le renouvellement automatique et les rappels d’observance.',
+
+    phHome:'Tableau de bord', phDutyOn:'De garde cette nuit', phDutyOff:'Pas de garde cette nuit',
+    phIncoming:'Réservations entrantes',
+    phIncomingCount:'{n} nouvelle{s} réservation{s} en attente',
+    phNoIncoming:'Aucune réservation en attente.',
+    phStockTitle:'Stock', phInStock:'En stock', phOutStock:'Rupture',
+    phConfirm:'Marquer comme prête', phReady:'Prête au retrait',
+    phPlans:'Offres pharmacies',
+    phPlanStarter:'Starter', phPlanStarterPrice:'29 € / mois',
+    phPlanStarterDesc:'Référencement, synchronisation du stock, boîte de réception des réservations.',
+    phPlanPro:'Pro', phPlanProPrice:'59 € / mois',
+    phPlanProDesc:'Matching prioritaire, planification des gardes, statistiques.',
+    phPlanMulti:'Multi-sites', phPlanMultiPrice:'99 € / mois',
+    phPlanMultiDesc:'Plusieurs points de vente, comptes du personnel, accès API.',
+
+    pSwitchPharmacy:'Démo — vous gérez',
+    pStockSearch:'Rechercher dans le stock',
+    pStockIn:'En stock', pStockLow:'Stock faible', pStockOut:'Rupture',
+    pStockReserved:'réservé(s)', pStockEmpty:'Aucun médicament ne correspond à votre recherche.',
+    pStockLowBadge:'Stock faible',
+
+    pImportTitle:'Importer le stock depuis un CSV',
+    pImportIntro:'Importez un CSV exporté de votre logiciel de pharmacie. Les lignes sont associées au catalogue DoseDuty par nom de médicament ou molécule.',
+    pImportCols:'Colonnes : medicine_name, molecule, form, quantity, price, in_stock',
+    pImportDrop:'Déposez votre CSV ici',
+    pImportDropSub:'ou choisissez un fichier depuis votre appareil',
+    pImportChoose:'Choisir un fichier CSV',
+    pImportTemplate:'Télécharger le modèle',
+    pImportSample:'Charger un exemple',
+    pImportParsed:'{n} lignes analysées depuis {file}',
+    pImportMatched:'{n} associées',
+    pImportUnmatched:'{n} non associées',
+    pImportUnmatchedNote:'Les lignes non associées seront ignorées. Vérifiez l’orthographe du médicament ou de la molécule.',
+    pImportConfirm:'Importer {n} lignes',
+    pImportCancel:'Annuler',
+    pImportChooseAnother:'Choisir un autre fichier',
+    pImportApplied:'{n} lignes importées',
+    pImportBadType:'Veuillez choisir un fichier .csv',
+    pImportTooBig:'Fichier trop volumineux (2 Mo max)',
+    pImportParseError:'Impossible de lire ce fichier',
+    pImportEmpty:'Le fichier est vide ou ne contient aucune ligne de données',
+    pImportNoHeader:'Aucune colonne de médicament trouvée. Attendu : medicine_name ou molecule.',
+    pImportStatusOk:'Prêt', pImportStatusBad:'Ignoré',
+    pImportUnits:'unités',
+
+    clHome:'Tableau de bord', clPatients:'Patients', clActiveRx:'Ordonnances actives',
+    clDutyNow:'Pharmacie de garde', clPatientsTitle:'Vos patients',
+    clMeds:'médicaments', clAge:'ans',
+    clPlans:'Offres cliniques',
+    clPlanPractice:'Cabinet', clPlanPracticePrice:'19 € / mois',
+    clPlanPracticeDesc:'Jusqu’à 3 prescripteurs, listes de médicaments des patients.',
+    clPlanClinic:'Clinique', clPlanClinicPrice:'49 € / mois',
+    clPlanClinicDesc:'Prescripteurs illimités, ordonnances groupées, coordination des gardes.',
+    clPlanNetwork:'Réseau', clPlanNetworkPrice:'99 € / mois',
+    clPlanNetworkDesc:'Multi-sites, API, support prioritaire.'
+  }
+};
+
+let LANG = 'en';
+const t  = k => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
+const tF = (k, v = {}) => t(k).replace(/\{(\w+)\}/g, (m, key) => v[key] !== undefined ? v[key] : m);
+const locale = () => LANG === 'fr' ? 'fr-FR' : 'en-GB';
+
+/* ---------- helpers ---------- */
+const root = document.getElementById('root');
+const esc  = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash = s => { let x = 7; for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) >>> 0; return x; };
+const pad2 = n => String(n).padStart(2, '0');
+const fmtH = h => pad2(Math.floor(h)) + ':' + pad2(Math.round((h % 1) * 60));
+const nowHMS = () => pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes());
+const DAY_MS = 86400000;
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ---------- icons ---------- */
+const IC = {
+  plus:   '<path d="M12 6v12M6 12h12"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
+  moon:   '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  box:    '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+  loop:   '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  user:   '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  home:   '<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  inbox:  '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
+  users:  '<circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 8a3 3 0 0 1 0 6"/><path d="M18 21a6 6 0 0 0-3-5"/>',
+  upload: '<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/>'
+};
+function icon(name){
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round">${IC[name] || ''}</svg>`;
+}
+
+/* ---------- catalogue ---------- */
+const DRUGS = [
+  {id:'amox500',  name:'Amoxicillin 500 mg',         molecule:'Amoxicillin',       form:'form_capsules', rarity:70, base:6.40,  chronic:false},
+  {id:'metf850',  name:'Metformin 850 mg',           molecule:'Metformin',         form:'form_tablets',  rarity:85, base:4.20,  chronic:true },
+  {id:'levo50',   name:'Levothyroxine 50 mcg',       molecule:'Levothyroxine',     form:'form_tablets',  rarity:48, base:5.10,  chronic:true },
+  {id:'insuglar', name:'Insulin glargine 100 U/mL',  molecule:'Insulin glargine',  form:'form_pen',      rarity:30, base:38.00, chronic:true },
+  {id:'meth10',   name:'Methylphenidate 10 mg',      molecule:'Methylphenidate',   form:'form_tablets',  rarity:22, base:19.50, chronic:true },
+  {id:'ator20',   name:'Atorvastatin 20 mg',         molecule:'Atorvastatin',      form:'form_tablets',  rarity:76, base:7.80,  chronic:true },
+  {id:'sert50',   name:'Sertraline 50 mg',           molecule:'Sertraline',        form:'form_tablets',  rarity:62, base:8.20,  chronic:true },
+  {id:'salb',     name:'Salbutamol inhaler 100 mcg', molecule:'Salbutamol',        form:'form_inhaler',  rarity:55, base:11.40, chronic:false},
+  {id:'ibup400',  name:'Ibuprofen 400 mg',           molecule:'Ibuprofen',         form:'form_tablets',  rarity:92, base:3.90,  chronic:false},
+  {id:'ome20',    name:'Omeprazole 20 mg',           molecule:'Omeprazole',        form:'form_capsules', rarity:80, base:6.00,  chronic:false}
+];
+
+/* ---------- pharmacies ---------- */
+const PHARMACIES = [
+  {id:'p1',  name:'Pharmacie Centrale',      addr:'12 rue de Rome',            dist:0.4, open:8,   close:20,   sat:[9,19],  sun:null},
+  {id:'p2',  name:'Pharmacie Saint-Marc',    addr:'88 cours Vittorio',         dist:0.9, open:8.5, close:21,   sat:[9,20],  sun:null},
+  {id:'p3',  name:'Pharmacie de la Gare',    addr:'2 place de la Gare',        dist:1.2, open:7,   close:22,   sat:[8,22],  sun:[9,13]},
+  {id:'p4',  name:'Pharmacie Nouvelle',      addr:'41 rue Garibaldi',          dist:1.5, open:9,   close:19.5, sat:[9,13],  sun:null},
+  {id:'p5',  name:'Pharmacie Sainte-Lucie',  addr:'7 avenue des Mille',        dist:2.1, open:8,   close:20.5, sat:null,    sun:null},
+  {id:'p6',  name:'Pharmacie du Cours',      addr:'156 cours Umberto',         dist:2.4, open:8.5, close:19.5, sat:[9,19],  sun:null},
+  {id:'p7',  name:'Pharmacie Europe',        addr:'23 rue de l’Europe',        dist:2.8, open:8,   close:21,   sat:[9,20],  sun:[10,13]},
+  {id:'p8',  name:'Pharmacie Porte Nord',    addr:'5 rue du Nord',             dist:3.2, open:7.5, close:22.5, sat:[8,22],  sun:[9,20]},
+  {id:'p9',  name:'Pharmacie Municipale',    addr:'1 place de la République',  dist:3.6, open:8,   close:20,   sat:[8,14],  sun:null},
+  {id:'p10', name:'Pharmacie du Phare',      addr:'19 rue du Phare',           dist:4.0, open:9,   close:19,   sat:null,    sun:null},
+  {id:'p11', name:'Pharmacie de l’Hôpital',  addr:'3 avenue de la Santé',      dist:4.5, open:7,   close:23,   sat:[7,23],  sun:[8,20]},
+  {id:'p12', name:'Pharmacie des Jardins',   addr:'60 rue des Jardins',        dist:5.1, open:8.5, close:20,   sat:[9,19],  sun:null}
+];
+
+/* ---------- duty rota ---------- */
+function dayIndex(d){ return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS); }
+function dutyId(d = new Date()){ return PHARMACIES[(dayIndex(d) * 5) % PHARMACIES.length].id; }
+function isDuty(p, d = new Date()){ return dutyId(d) === p.id; }
+
+/* ---------- hours ---------- */
+function hoursFor(p, d){
+  const g = d.getDay();
+  if (g === 0) return p.sun;
+  if (g === 6) return p.sat;
+  return [p.open, p.close];
+}
+function statusOf(p, d = new Date()){
+  const h = hoursFor(p, d);
+  const mins = d.getHours() + d.getMinutes() / 60;
+  const normal = h && mins >= h[0] && mins < h[1];
+  if (normal) return {open:true,  duty:isDuty(p,d), key:'badgeOpen',   cls:'open'};
+  if (isDuty(p,d)) return {open:true, duty:true,  key:'badgeDuty',  cls:'duty'};
+  return {open:false, duty:false, key:'badgeClosed', cls:'closed'};
+}
+function hoursText(p, d = new Date()){
+  const h = hoursFor(p, d);
+  return h ? fmtH(h[0]) + '–' + fmtH(h[1]) : t('closedToday');
+}
+
+/* ---------- simulated stock + pricing ---------- */
+function stockOf(pid, drug){
+  const k = pid + drug.id;
+  return (hash(k) % 100) < drug.rarity ? 3 + (hash(k + 'q') % 30) : 0;
+}
+function pharmacyStock(pid, drug){
+  const key = pid + ':' + drug.id;
+  if (S.stockMap && S.stockMap[key] !== undefined){
+    const v = S.stockMap[key];
+    if (typeof v === 'boolean') return v ? 20 : 0;
+    return v;
+  }
+  return stockOf(pid, drug);
+}
+function setStock(pid, drugId, qty){
+  if (!S.stockMap) S.stockMap = {};
+  S.stockMap[pid + ':' + drugId] = Math.max(0, Math.round(qty) || 0);
+  save();
+}
+function priceOf(p, drug){
+  return Math.round(drug.base * (0.92 + (hash(p.id) % 15) / 100) * 100) / 100;
+}
+function pharmaciesFor(drug){
+  return PHARMACIES
+    .map(p => ({ p, qty: pharmacyStock(p.id, drug), price: priceOf(p, drug), st: statusOf(p) }))
+    .filter(r => r.qty > 0)
+    .sort((a, b) => (b.st.open - a.st.open) || (b.st.duty - a.st.duty) || (a.p.dist - b.p.dist));
+}
+
+/* ---------- clinic demo patients ---------- */
+const PATIENTS = [
+  {name:'Anna Rossi',   age:67, meds:['metf850','ator20']},
+  {name:'Luca Bianchi', age:45, meds:['levo50']},
+  {name:'Sofia Conti',  age:31, meds:['sert50','ome20']},
+  {name:'Marco Ferrari',age:58, meds:['insuglar','ator20']}
+];
+
+/* ---------- plans ---------- */
+const CLIENT_PLANS = [
+  {id:'free',    name:'planFree',    price:'planFreePrice',    desc:'planFreeDesc'},
+  {id:'plus',    name:'planPlus',    price:'planPlusPrice',    desc:'planPlusDesc'},
+  {id:'chronic', name:'planChronic', price:'planChronicPrice', desc:'planChronicDesc'}
+];
+const PHARMACY_PLANS = [
+  {id:'starter', name:'phPlanStarter', price:'phPlanStarterPrice', desc:'phPlanStarterDesc'},
+  {id:'pro',     name:'phPlanPro',     price:'phPlanProPrice',     desc:'phPlanProDesc'},
+  {id:'multi',   name:'phPlanMulti',   price:'phPlanMultiPrice',   desc:'phPlanMultiDesc'}
+];
+const CLINIC_PLANS = [
+  {id:'practice', name:'clPlanPractice', price:'clPlanPracticePrice', desc:'clPlanPracticeDesc'},
+  {id:'clinic',   name:'clPlanClinic',   price:'clPlanClinicPrice',   desc:'clPlanClinicDesc'},
+  {id:'network',  name:'clPlanNetwork',  price:'clPlanNetworkPrice',  desc:'clPlanNetworkDesc'}
+];
+
+const ROLES = ['client', 'pharmacy', 'clinic'];
+
+const NAV_BY_ROLE = {
+  client: [
+    {v:'find',    ico:'search', k:'navFind'},
+    {v:'duty',    ico:'moon',   k:'navDuty'},
+    {v:'orders',  ico:'box',    k:'navOrders'},
+    {v:'refills', ico:'loop',   k:'navRefills'},
+    {v:'account', ico:'user',   k:'navAccount'}
+  ],
+  pharmacy: [
+    {v:'phome',   ico:'home',   k:'navHome'},
+    {v:'pres',    ico:'inbox',  k:'navReservations'},
+    {v:'stock',   ico:'box',    k:'navStock'},
+    {v:'import',  ico:'upload', k:'navImport'},
+    {v:'account', ico:'user',   k:'navAccount'}
+  ],
+  clinic: [
+    {v:'chome',     ico:'home',  k:'navHome'},
+    {v:'patients',  ico:'users', k:'navPatients'},
+    {v:'account',   ico:'user',  k:'navAccount'}
+  ]
+};
+
+/* ---------- state ---------- */
+const LS_KEY = 'doseduty.v3';
+const S = {
+  user:null, role:'client', lang:'en',
+  plans:{ client:'free', pharmacy:'starter', clinic:'practice' },
+  view:'find', drugId:null, query:'',
+  orders:[], refills:[], stockMap:{},
+  pharmacyId:'p1',
+  stockQuery:'',
+  importPreview:null,
+  tmpName:'', tmpEmail:''
+};
+try { Object.assign(S, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch(e){}
+LANG = S.lang || 'en';
+
+/* migrate boolean stockMap values from v2 */
+if (S.stockMap){
+  Object.keys(S.stockMap).forEach(k => {
+    if (typeof S.stockMap[k] === 'boolean') S.stockMap[k] = S.stockMap[k] ? 20 : 0;
+  });
+}
+
+function save(){
+  localStorage.setItem(LS_KEY, JSON.stringify({
+    user:S.user, role:S.role, lang:LANG, plans:S.plans,
+    orders:S.orders, refills:S.refills, stockMap:S.stockMap,
+    pharmacyId:S.pharmacyId
+  }));
+}
+const firstName = () => (S.user && S.user.name ? S.user.name.split(' ')[0] : '');
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+function viewAuth(){
+  return `
+    <div class="authhero">
+      <button class="lang" data-action="lang">${LANG === 'en' ? 'FR' : 'EN'}</button>
+      <div class="mark big">${icon('plus')}</div>
+      <h1>${t('brand')}</h1>
+      <p>${t('tagline')}</p>
+    </div>
+    <div class="authbody">
+      <div class="sec">${t('roleTitle')}</div>
+      ${ROLES.map(r => `
+        <button class="rolecard ${S.role === r ? 'on' : ''}" data-action="role" data-r="${r}">
+          <span class="radio"></span>
+          <div>
+            <div class="rt">${t('role_' + r)}</div>
+            <div class="rs">${t('role_' + r + '_desc')}</div>
+          </div>
+        </button>`).join('')}
+      <div class="field">
+        <label>${t('authName')}</label>
+        <input id="inName" placeholder="${esc(t('authPlaceholderName'))}"
+               value="${esc(S.tmpName || '')}" autocomplete="name">
+      </div>
+      <div class="field">
+        <label>${t('authEmail')}</label>
+        <input id="inEmail" type="email" placeholder="${esc(t('authPlaceholderEmail'))}"
+               value="${esc(S.tmpEmail || '')}" autocomplete="email">
+      </div>
+      <button class="btn primary" data-action="signin">${t('authContinue')}</button>
+    </div>`;
+}
+function captureAuth(){
+  const n = document.getElementById('inName'), e = document.getElementById('inEmail');
+  if (n) S.tmpName = n.value;
+  if (e) S.tmpEmail = e.value;
+}
+
+/* ============================================================
+   CLIENT — FIND
+   ============================================================ */
+function cFind(){
+  const drug = DRUGS.find(d => d.id === S.drugId);
+  if (drug) return cResults(drug);
+
+  const openNow = PHARMACIES.filter(p => statusOf(p).open).length;
+  const duty = PHARMACIES.find(p => isDuty(p));
+
+  return `
+    ${openNow <= 1 ? `<div class="banner info">${tF('cOnlyDuty', { time: nowHMS(), name: '<b>' + esc(duty.name) + '</b>' })}</div>` : ''}
+    <div class="searchbox">
+      ${icon('search')}
+      <input id="q" placeholder="${esc(t('searchPlaceholder'))}"
+             value="${esc(S.query)}" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="druglist">${cDrugList()}</div>`;
+}
+
+function cDrugList(){
+  const q = S.query.trim().toLowerCase();
+  const list = q
+    ? DRUGS.filter(d => (d.name + ' ' + d.molecule).toLowerCase().includes(q))
+    : DRUGS;
+  const n = list.length;
+  const head = q ? tF('cResults', { n, s: n > 1 ? 's' : '' }) : t('cCommon');
+  const rows = n
+    ? list.map(d => `
+        <button class="row" data-action="pick" data-id="${d.id}">
+          <div class="row-main">
+            <div class="row-title">${esc(d.name)}</div>
+            <div class="row-sub">${esc(d.molecule)} · ${t(d.form)}${d.chronic ? ' · ' + t('chronicTag') : ''}</div>
+          </div>
+          <div class="chev">›</div>
+        </button>`).join('')
+    : `<div class="empty">${tF('cNoMatch', { q: esc(S.query) })}</div>`;
+  return `<div class="sec">${head}</div>${rows}`;
+}
+
+function cResults(drug){
+  const rows = pharmaciesFor(drug);
+  const openCount = rows.filter(r => r.st.open).length;
+
+  let banner;
+  if (!rows.length) banner = `<div class="banner warn">${t('cNoStock')}</div>`;
+  else if (openCount > 0) banner = `<div class="banner ok">${openCount === 1
+        ? tF('cSupplyOne', { n: '<b>' + openCount + '</b>' })
+        : tF('cSupplyMany', { n: '<b>' + openCount + '</b>' })}</div>`;
+  else banner = `<div class="banner warn">${t('cClosedBanner')}</div>`;
+
+  return `
+    <div style="display:flex;align-items:center;margin-bottom:16px">
+      <button data-action="back"
+        style="background:#fff;border:1px solid #EDEBE8;border-radius:12px;width:36px;height:36px;
+               font-size:20px;line-height:1;cursor:pointer;color:#1B1B1F;margin-right:12px">‹</button>
+      <div>
+        <div style="font-size:15px;font-weight:650">${esc(drug.name)}</div>
+        <div style="font-size:12px;color:#8A8A94;margin-top:2px">${esc(drug.molecule)} · ${t(drug.form)}</div>
+      </div>
+    </div>
+    ${banner}
+    ${rows.map(r => cResultCard(r, drug)).join('')}`;
+}
+
+function cResultCard(r, drug){
+  const p = r.p, st = r.st;
+  const disabled = !st.open;
+  const locked = S.plans.client === 'free';
+  let label = t('reserve');
+  if (disabled) label = t('closedNow');
+  else if (locked) label = t('reservePlus');
+
+  return `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="ct">${esc(p.name)}</div>
+          <div class="cs">${esc(p.addr)} · ${p.dist} km</div>
+        </div>
+        <span class="badge ${st.cls}">${t(st.key)}</span>
+      </div>
+      <div class="meta">
+        <div class="kv"><span>${t('stock')}</span><b>${r.qty} ${t('units')}</b></div>
+        <div class="kv"><span>${t('price')}</span><b>€${r.price.toFixed(2)}</b></div>
+        <div class="kv"><span>${t('today')}</span><b>${hoursText(p)}</b></div>
+      </div>
+      <button class="btn ${disabled ? 'ghost' : 'primary'}"
+              data-action="reserve" data-p="${p.id}" data-d="${drug.id}"
+              ${disabled ? 'disabled' : ''}>${label}</button>
+    </div>`;
+}
+
+/* ============================================================
+   CLIENT — DUTY RADAR
+   ============================================================ */
+function cDuty(){
+  const today = new Date();
+  const current = PHARMACIES.find(p => p.id === dutyId(today));
+  const rota = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(today.getTime() + i * DAY_MS);
+    return { d, p: PHARMACIES.find(x => x.id === dutyId(d)) };
+  });
+  const myMeds = S.refills
+    .map(r => ({ r, drug: DRUGS.find(d => d.id === r.drugId) }))
+    .filter(x => x.drug && pharmacyStock(current.id, x.drug) > 0);
+
+  return `
+    <div class="sec">${t('dutyTitle')}</div>
+    <div class="hero green">
+      <div class="hero-lbl">${today.toLocaleDateString(locale(), { weekday:'long', day:'numeric', month:'long' })}</div>
+      <div class="hero-nm">${esc(current.name)}</div>
+      <div class="hero-ad">${esc(current.addr)} · ${current.dist} km</div>
+      <div class="hero-st">${t('dutyNight')} · 📞 +33 1 ${1000 + (hash(current.id) % 8999)}</div>
+    </div>
+    ${myMeds.length ? `<div class="banner ok">${tF('dutyStocks', {
+        n: myMeds.length,
+        list: myMeds.map(x => '<b>' + esc(x.drug.name) + '</b>').join(', ')
+      })}</div>` : ''}
+    <div class="sec">${t('dutyNext7')}</div>
+    <div class="rota">
+      ${rota.map((x, i) => `
+        <div class="rota-day ${i === 0 ? 'today' : ''}">
+          <b>${i === 0 ? t('dutyToday') : x.d.toLocaleDateString(locale(), { weekday:'short' })}</b>
+          <span>${esc(x.p.name.replace('Pharmacie ', ''))}</span>
+        </div>`).join('')}
+    </div>
+    <div class="banner info" style="margin-top:16px">${t('dutyNote')}</div>`;
+}
+
+/* ============================================================
+   CLIENT — ORDERS
+   ============================================================ */
+function cOrders(){
+  if (!S.orders.length) return `<div class="empty">${t('ordersEmpty')}</div>`;
+  return `<div class="sec">${t('ordersTitle')}</div>` + S.orders.map(o => {
+    const p = PHARMACIES.find(x => x.id === o.pid);
+    const d = DRUGS.find(x => x.id === o.drugId);
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="ct">${esc(d ? d.name : '')}</div>
+            <div class="cs">${esc(p ? p.name : '')} · ${p ? esc(p.addr) : ''}</div>
+          </div>
+          <span class="badge ${o.status === 'Ready' ? 'open' : 'duty'}">
+            ${o.status === 'Ready' ? t('ready') : t('reserved')}
+          </span>
+        </div>
+        <div class="meta">
+          <div class="kv"><span>${t('pickupCode')}</span><b class="code">${esc(o.code)}</b></div>
+          <div class="kv"><span>${t('total')}</span><b>€${o.price.toFixed(2)}</b></div>
+        </div>
+        <button class="btn ghost" data-action="cancel" data-id="${o.id}">${t('cancel')}</button>
+      </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   CLIENT — REFILLS
+   ============================================================ */
+function cRefills(){
+  const chronic = DRUGS.filter(d => d.chronic);
+  const list = S.refills.map(r => {
+    const d = DRUGS.find(x => x.id === r.drugId);
+    if (!d) return '';
+    const next = new Date(r.next).toLocaleDateString(locale(), { day:'numeric', month:'short' });
+    return `
+      <div class="refill">
+        <div class="refill-h">
+          <div>
+            <div class="ct">${esc(d.name)}</div>
+            <div class="cs">${tF('refillsEvery', { n: r.every, d: next })}</div>
+          </div>
+          <button class="switch ${r.auto ? 'on' : ''}" data-action="toggleRefill" data-id="${r.drugId}">
+            <i></i>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="banner info">
+      ${t('refillsInfo')}
+      ${S.plans.client === 'chronic' ? '' : ' <b>' + t('refillsChronicOnly') + '</b>'}
+    </div>
+    <div class="sec">${t('refillsTitle')}</div>
+    ${list || `<div class="empty" style="padding:20px 0">${t('refillsNone')}</div>`}
+    <div class="sec">${t('refillsAdd')}</div>
+    <select id="refillDrug">
+      ${chronic.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}
+    </select>
+    <button class="btn primary" data-action="addRefill">${t('refillsTrack')}</button>`;
+}
+
+/* ============================================================
+   PHARMACY — HOME
+   ============================================================ */
+function pHome(){
+  const p = PHARMACIES.find(x => x.id === S.pharmacyId);
+  const st = statusOf(p);
+  const incoming = S.orders.filter(o => o.pid === p.id && o.status === 'Reserved').length;
+  const inStock = DRUGS.filter(d => pharmacyStock(p.id, d) > 0).length;
+
+  return `
+    <div class="hero ${st.duty ? 'green' : 'dark'}">
+      <div class="hero-lbl">${st.duty ? t('phDutyOn') : t('phDutyOff')}</div>
+      <div class="hero-nm">${esc(p.name)}</div>
+      <div class="hero-ad">${esc(p.addr)}</div>
+      <div class="hero-st">${hoursText(p)}</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="sn">${incoming}</div><div class="sl">${t('phIncoming')}</div></div>
+      <div class="stat"><div class="sn">${inStock}/${DRUGS.length}</div><div class="sl">${t('phStockTitle')}</div></div>
+    </div>
+    <div class="banner ${incoming ? 'ok' : 'info'}">
+      ${incoming ? tF('phIncomingCount', { n: incoming, s: incoming > 1 ? 's' : '' }) : t('phNoIncoming')}
+    </div>`;
+}
+
+/* ============================================================
+   PHARMACY — RESERVATIONS
+   ============================================================ */
+function pRes(){
+  const mine = S.orders.filter(o => o.pid === S.pharmacyId);
+  if (!mine.length) return `<div class="empty">${t('phNoIncoming')}</div>`;
+  return `<div class="sec">${t('phIncoming')}</div>` + mine.map(o => {
+    const d = DRUGS.find(x => x.id === o.drugId);
+    const p = PHARMACIES.find(x => x.id === o.pid);
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="ct">${esc(d ? d.name : '')}</div>
+            <div class="cs">${esc(o.patient || '')} · ${esc(p ? p.name : '')}</div>
+          </div>
+          <span class="badge ${o.status === 'Ready' ? 'open' : 'duty'}">
+            ${o.status === 'Ready' ? t('ready') : t('reserved')}
+          </span>
+        </div>
+        <div class="meta">
+          <div class="kv"><span>${t('pickupCode')}</span><b class="code">${esc(o.code)}</b></div>
+          <div class="kv"><span>${t('total')}</span><b>€${o.price.toFixed(2)}</b></div>
+        </div>
+        ${o.status === 'Reserved'
+          ? `<button class="btn primary" data-action="ready" data-id="${o.id}">${t('phConfirm')}</button>`
+          : `<button class="btn green" disabled>${t('phReady')}</button>`}
+      </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   PHARMACY — STOCK MANAGEMENT
+   ============================================================ */
+function pStock(){
+  const p = PHARMACIES.find(x => x.id === S.pharmacyId);
+  const q = S.stockQuery.trim().toLowerCase();
+  const list = q
+    ? DRUGS.filter(d => (d.name + ' ' + d.molecule).toLowerCase().includes(q))
+    : DRUGS;
+
+  const inStock = DRUGS.filter(d => pharmacyStock(p.id, d) > 0).length;
+  const out     = DRUGS.length - inStock;
+  const low     = DRUGS.filter(d => { const n = pharmacyStock(p.id, d); return n > 0 && n < 5; }).length;
+
+  const reservedFor = id =>
+    S.orders.filter(o => o.pid === p.id && o.drugId === id && o.status === 'Reserved').length;
+
+  return `
+    <div class="searchbox">
+      ${icon('search')}
+      <input id="stockq" placeholder="${esc(t('pStockSearch'))}"
+             value="${esc(S.stockQuery)}" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="stats three">
+      <div class="stat"><div class="sn">${inStock}</div><div class="sl">${t('pStockIn')}</div></div>
+      <div class="stat"><div class="sn">${low}</div><div class="sl">${t('pStockLow')}</div></div>
+      <div class="stat"><div class="sn">${out}</div><div class="sl">${t('pStockOut')}</div></div>
+    </div>
+
+    <div id="stocklist">${stockListHTML(list, p, reservedFor)}</div>`;
+}
+
+function stockListHTML(list, p, reservedFor){
+  if (!list.length) return `<div class="empty">${t('pStockEmpty')}</div>`;
+  return list.map(d => {
+    const qty = pharmacyStock(p.id, d);
+    const isLow = qty > 0 && qty < 5;
+    const res = reservedFor(d.id);
+    const bits = [t(d.form)];
+    if (isLow) bits.push(`<span class="low">${t('pStockLowBadge')}</span>`);
+    if (res) bits.push(`${res} ${t('pStockReserved')}`);
+    return `
+      <div class="refill">
+        <div class="refill-h">
+          <div style="flex:1;min-width:0">
+            <div class="ct">${esc(d.name)}</div>
+            <div class="cs">${bits.join(' · ')}</div>
+          </div>
+          <div class="qty-wrap">
+            <input class="qty-input" type="number" min="0" inputmode="numeric"
+                   value="${qty}" data-qty="${d.id}" aria-label="${esc(d.name)}">
+            <button class="switch ${qty > 0 ? 'on' : ''}" data-action="stockToggle" data-d="${d.id}">
+              <i></i>
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   PHARMACY — CSV IMPORT
+   ============================================================ */
+function pImport(){
+  const pv = S.importPreview;
+  return pv ? pImportPreview(pv) : pImportUpload();
+}
+
+function pImportUpload(){
+  return `
+    <div class="sec">${t('pImportTitle')}</div>
+    <div class="banner info">${t('pImportIntro')}</div>
+
+    <div class="drop" id="dropzone">
+      <div class="drop-ico">${icon('upload')}</div>
+      <div class="drop-t">${t('pImportDrop')}</div>
+      <div class="drop-s">${t('pImportDropSub')}</div>
+    </div>
+
+    <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none">
+    <button class="btn primary" data-action="chooseFile">${t('pImportChoose')}</button>
+    <div style="height:10px"></div>
+    <button class="btn outline" data-action="downloadTemplate">${t('pImportTemplate')}</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" data-action="loadSample">${t('pImportSample')}</button>
+
+    <div class="banner warn" style="margin-top:16px">${t('pImportCols')}</div>`;
+}
+
+function pImportPreview(pv){
+  if (pv.error){
+    return `
+      <div class="sec">${t('pImportTitle')}</div>
+      <div class="banner warn">${t('pImport' + pv.error)}</div>
+      <button class="btn primary" data-action="clearImport">${t('pImportChooseAnother')}</button>`;
+  }
+
+  const matched   = pv.rows.filter(r => r.status === 'ok');
+  const unmatched = pv.rows.filter(r => r.status !== 'ok');
+  const n = pv.rows.length;
+
+  return `
+    <div class="sec">${t('pImportTitle')}</div>
+    <div class="banner ok">${tF('pImportParsed', { n, file: esc(pv.fileName || '') })}</div>
+
+    <div class="stats">
+      <div class="stat"><div class="sn">${matched.length}</div><div class="sl">${t('pImportMatched').replace('{n} ','')}</div></div>
+      <div class="stat"><div class="sn">${unmatched.length}</div><div class="sl">${t('pImportUnmatched').replace('{n} ','')}</div></div>
+    </div>
+
+    ${unmatched.length ? `<div class="banner warn">${t('pImportUnmatchedNote')}</div>` : ''}
+
+    <div class="sec">${t('pStockTitle')}</div>
+    ${pv.rows.map(r => {
+      const ok = r.status === 'ok';
+      const label = ok ? (r.drugName || r.rawName) : r.rawName;
+      const meta = ok
+        ? `${r.qty} ${t('pImportUnits')}${r.price != null ? ' · €' + r.price.toFixed(2) : ''}`
+        : r.reason || t('pImportStatusBad');
+      return `
+        <div class="imp-row ${ok ? '' : 'bad'}">
+          <div class="imp-main">
+            <div class="imp-name">${esc(label)}</div>
+            <div class="imp-meta">${esc(meta)}</div>
+          </div>
+          <span class="imp-badge ${ok ? 'ok' : 'bad'}">
+            ${ok ? t('pImportStatusOk') : t('pImportStatusBad')}
+          </span>
+        </div>`;
+    }).join('')}
+
+    <div style="height:12px"></div>
+    <button class="btn primary" data-action="applyImport" ${matched.length ? '' : 'disabled'}>
+      ${tF('pImportConfirm', { n: matched.length })}
+    </button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" data-action="clearImport">${t('pImportChooseAnother')}</button>`;
+}
+
+/* ---------- CSV parsing ---------- */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, '');
+  const firstLine = (text.split(/\r?\n/)[0] || '');
+  const delim = firstLine.split(';').length > firstLine.split(',').length ? ';' : ',';
+
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (inQuotes){
+      if (c === '"'){
+        if (text[i + 1] === '"'){ field += '"'; i++; }
+        else inQuotes = false;
+      } else field += c;
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === delim){ row.push(field); field = ''; }
+      else if (c === '\n'){ row.push(field); rows.push(row); row = []; field = ''; }
+      else if (c === '\r'){ /* skip */ }
+      else field += c;
+    }
+  }
+  if (field.length || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+
+function matchDrug(obj){
+  const nameCands = ['medicine_name','name','nom','medicament','médicament','medicine','produit']
+    .map(k => (obj[k] || '').toLowerCase().trim()).filter(Boolean);
+  const molCands = ['molecule','molécule','molecule_name','substance']
+    .map(k => (obj[k] || '').toLowerCase().trim()).filter(Boolean);
+
+  for (const c of nameCands){
+    const d = DRUGS.find(x => x.name.toLowerCase() === c);
+    if (d) return d;
+  }
+  for (const c of molCands){
+    const d = DRUGS.find(x => x.molecule.toLowerCase() === c);
+    if (d) return d;
+  }
+  for (const c of nameCands){
+    if (c.length < 3) continue;
+    const d = DRUGS.find(x => x.name.toLowerCase().includes(c) || c.includes(x.name.toLowerCase()));
+    if (d) return d;
+  }
+  for (const c of molCands){
+    if (c.length < 3) continue;
+    const d = DRUGS.find(x => x.molecule.toLowerCase().includes(c) || c.includes(x.molecule.toLowerCase()));
+    if (d) return d;
+  }
+  return null;
+}
+
+function buildPreview(text, fileName){
+  const rows = parseCSV(text);
+  if (rows.length < 2) return { fileName, rows:[], error:'Empty' };
+
+  const headers = rows[0].map(h => h.trim().toLowerCase());
+  const hasName = headers.some(h => /name|nom|médicament|medicament|medicine|produit/.test(h));
+  if (!hasName) return { fileName, rows:[], error:'NoHeader' };
+
+  const out = [];
+  for (let i = 1; i < rows.length; i++){
+    const raw = rows[i];
+    if (!raw.length || raw.every(c => !c.trim())) continue;
+
+    const obj = {};
+    headers.forEach((h, idx) => obj[h] = (raw[idx] || '').trim());
+
+    const rawName = obj.medicine_name || obj.name || obj.nom ||
+                    obj.medicament || obj.médicament || obj.medicine || obj.produit ||
+                    obj.molecule || obj.molécule || '—';
+
+    const qtyRaw = obj.quantity || obj.qty || obj.quantité || obj.quantite || obj.stock || '';
+    let qty = parseInt(String(qtyRaw).replace(/[^\d-]/g, ''), 10);
+    if (isNaN(qty)) qty = 0;
+
+    const inStockRaw = String(obj.in_stock || obj.instock || obj.disponible || '').toLowerCase();
+    if (['no','false','non','0'].includes(inStockRaw)) qty = 0;
+
+    const priceRaw = String(obj.price || obj.prix || '').replace(',', '.');
+    const price = priceRaw && !isNaN(parseFloat(priceRaw)) ? parseFloat(priceRaw) : null;
+
+    const drug = matchDrug(obj);
+    out.push({
+      rawName,
+      drugId: drug ? drug.id : null,
+      drugName: drug ? drug.name : null,
+      qty,
+      price,
+      status: drug ? 'ok' : 'unmatched',
+      reason: drug ? '' : t('pImportUnmatched')
+    });
+  }
+
+  return { fileName, rows: out, error: null };
+}
+
+function handleFile(file){
+  if (!file) return;
+  if (!/\.csv$/i.test(file.name) && !/text\/csv/.test(file.type)){
+    toast(t('pImportBadType')); return;
+  }
+  if (file.size > 2 * 1024 * 1024){
+    toast(t('pImportTooBig')); return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const text = String(reader.result || '');
+      S.importPreview = buildPreview(text, file.name);
+      render();
+    } catch (err){
+      toast(t('pImportParseError'));
+    }
+  };
+  reader.onerror = () => toast(t('pImportParseError'));
+  reader.readAsText(file);
+}
+
+function applyImport(){
+  const pv = S.importPreview;
+  if (!pv || !pv.rows) return;
+  let applied = 0;
+  pv.rows.forEach(r => {
+    if (r.status === 'ok' && r.drugId){
+      setStock(S.pharmacyId, r.drugId, r.qty);
+      applied++;
+    }
+  });
+  S.importPreview = null;
+  toast(tF('pImportApplied', { n: applied }));
+  S.view = 'stock';
+  render();
+}
+
+function downloadTemplate(){
+  const rows = [['medicine_name','molecule','form','quantity','price','in_stock']];
+  DRUGS.slice(0, 5).forEach(d => {
+    rows.push([d.name, d.molecule, t(d.form), 20, d.base.toFixed(2), 'yes']);
+  });
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'doseduty-stock-template.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const SAMPLE_CSV = `medicine_name,molecule,form,quantity,price,in_stock
+Amoxicillin 500 mg,Amoxicillin,Capsules,40,6.40,yes
+Metformin 850 mg,Metformin,Tablets,120,4.20,yes
+Levothyroxine 50 mcg,Levothyroxine,Tablets,15,5.10,yes
+Insulin glargine 100 U/mL,Insulin glargine,Pre-filled pen,8,38.00,yes
+Not-a-real-drug 10 mg,Unknown,Tablets,5,2.00,no
+Ibuprofen 400 mg,Ibuprofen,Tablets,0,3.90,no`;
+
+/* ============================================================
+   CLINIC
+   ============================================================ */
+function clHome(){
+  const duty = PHARMACIES.find(p => isDuty(p));
+  const rx = PATIENTS.reduce((a, p) => a + p.meds.length, 0);
+  return `
+    <div class="hero green">
+      <div class="hero-lbl">${t('clDutyNow')}</div>
+      <div class="hero-nm">${esc(duty.name)}</div>
+      <div class="hero-ad">${esc(duty.addr)} · ${duty.dist} km</div>
+      <div class="hero-st">${t('dutyNight')}</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="sn">${PATIENTS.length}</div><div class="sl">${t('clPatients')}</div></div>
+      <div class="stat"><div class="sn">${rx}</div><div class="sl">${t('clActiveRx')}</div></div>
+    </div>`;
+}
+
+function clPatients(){
+  return `<div class="sec">${t('clPatientsTitle')}</div>` + PATIENTS.map(p => `
+    <div class="card">
+      <div class="ct">${esc(p.name)}</div>
+      <div class="cs">${p.age} ${t('clAge')} · ${p.meds.length} ${t('clMeds')}</div>
+      <div class="chips">
+        ${p.meds.map(id => {
+          const d = DRUGS.find(x => x.id === id);
+          return `<span class="chip">${esc(d ? d.name : '')}</span>`;
+        }).join('')}
+      </div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   ACCOUNT (shared across roles)
+   ============================================================ */
+function accountView(plans){
+  const cur = S.plans[S.role];
+  const curIdx = plans.findIndex(x => x.id === cur);
+
+  let switcher = '';
+  if (S.role === 'pharmacy'){
+    switcher = `
+      <div class="sec">${t('pSwitchPharmacy')}</div>
+      <select id="phSwitch">
+        ${PHARMACIES.map(p => `
+          <option value="${p.id}" ${p.id === S.pharmacyId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+      </select>`;
+  }
+
+  return `
+    ${switcher}
+    <div class="card">
+      <div class="ct">${esc(S.user.name)}</div>
+      <div class="cs">${esc(S.user.email)} · ${t('role_' + S.role)}</div>
+    </div>
+    <div class="sec">${t('accountSubscription')}</div>
+    ${plans.map(p => {
+      const pIdx = plans.indexOf(p);
+      const isCur = cur === p.id;
+      const label = isCur ? t('currentPlan')
+                  : (pIdx < curIdx ? t('downgrade') : tF('choosePlan', { p: t(p.name) }));
+      return `
+        <div class="plan ${isCur ? 'on' : ''}">
+          <div class="plan-h">
+            <div class="plan-n">${t(p.name)}</div>
+            <div class="plan-p">${t(p.price)}</div>
+          </div>
+          <div class="plan-f">${t(p.desc)}</div>
+          <button class="btn ${isCur ? 'ghost' : (pIdx < curIdx ? 'ghost' : 'primary')}"
+                  data-action="plan" data-p="${p.id}" ${isCur ? 'disabled' : ''}>${label}</button>
+        </div>`;
+    }).join('')}
+    <div class="banner info" style="margin-top:14px">${t('demoNote')}</div>
+    <button class="btn ghost" data-action="signout">${t('signOut')}</button>`;
+}
+
+/* ============================================================
+   VIEW MAP
+   ============================================================ */
+const VIEWS = {
+  client: {
+    find: cFind, duty: cDuty, orders: cOrders, refills: cRefills,
+    account: () => accountView(CLIENT_PLANS)
+  },
+  pharmacy: {
+    phome: pHome, pres: pRes, stock: pStock, import: pImport,
+    account: () => accountView(PHARMACY_PLANS)
+  },
+  clinic: {
+    chome: clHome, patients: clPatients,
+    account: () => accountView(CLINIC_PLANS)
+  }
+};
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render(){
+  if (!S.user){ root.innerHTML = viewAuth(); return; }
+
+  const nav = NAV_BY_ROLE[S.role];
+  const views = VIEWS[S.role];
+  const fn = views[S.view] || views[nav[0].v];
+
+  root.innerHTML = `
+    <header class="top">
+      <div class="brand">
+        <span class="mark">${icon('plus')}</span>
+        <div>
+          <div class="bname">${t('brand')}</div>
+          <div class="brole">${t('role_' + S.role)} · ${esc(firstName())}</div>
+        </div>
+      </div>
+      <button class="lang" data-action="lang">${LANG === 'en' ? 'FR' : 'EN'}</button>
+    </header>
+    <main>${fn()}</main>
+    <nav style="grid-template-columns:repeat(${nav.length},1fr)">
+      ${nav.map(n => `
+        <button class="${S.view === n.v ? 'on' : ''}" data-action="nav" data-v="${n.v}">
+          <span class="ico">${icon(n.ico)}</span>${t(n.k)}
+        </button>`).join('')}
+    </nav>`;
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function makeCode(){
+  const c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 5; i++) s += c[Math.floor(Math.random() * c.length)];
+  return 'DD-' + s;
+}
+
+function doReserve(pid, drugId){
+  if (S.plans.client === 'free'){
+    toast(t('toastPlanFeature'));
+    S.view = 'account'; render(); return;
+  }
+  const p = PHARMACIES.find(x => x.id === pid);
+  const d = DRUGS.find(x => x.id === drugId);
+  if (!p || !d) return;
+
+  S.orders.unshift({
+    id: 'o' + Date.now(),
+    code: makeCode(),
+    pid, drugId,
+    patient: S.user.name,
+    price: priceOf(p, d),
+    status: 'Reserved',
+    at: Date.now()
+  });
+  save();
+  toast(tF('toastReservedAt', { p: esc(p.name) }));
+  S.drugId = null; S.view = 'orders'; render();
+}
+
+root.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const a = el.dataset.action;
+
+  if (a === 'nav'){ S.view = el.dataset.v; S.drugId = null; S.importPreview = null; render(); }
+  else if (a === 'pick'){ S.drugId = el.dataset.id; render(); }
+  else if (a === 'back'){ S.drugId = null; render(); }
+  else if (a === 'reserve'){ doReserve(el.dataset.p, el.dataset.d); }
+
+  else if (a === 'plan'){ S.plans[S.role] = el.dataset.p; save(); toast(t('planUpdated')); render(); }
+  else if (a === 'cancel'){
+    S.orders = S.orders.filter(o => o.id !== el.dataset.id);
+    save(); toast(t('toastCancelled')); render();
+  }
+  else if (a === 'ready'){
+    const o = S.orders.find(x => x.id === el.dataset.id);
+    if (o){ o.status = 'Ready'; save(); render(); }
+  }
+  else if (a === 'stockToggle'){
+    const d = DRUGS.find(x => x.id === el.dataset.d);
+    if (d){
+      const cur = pharmacyStock(S.pharmacyId, d);
+      setStock(S.pharmacyId, d.id, cur > 0 ? 0 : 20);
+      render();
+    }
+  }
+  else if (a === 'chooseFile'){
+    const f = document.getElementById('csvFile');
+    if (f) f.click();
+  }
+  else if (a === 'downloadTemplate'){ downloadTemplate(); }
+  else if (a === 'loadSample'){
+    S.importPreview = buildPreview(SAMPLE_CSV, 'sample.csv');
+    render();
+  }
+  else if (a === 'applyImport'){ applyImport(); }
+  else if (a === 'clearImport'){ S.importPreview = null; render(); }
+
+  else if (a === 'addRefill'){
+    if (S.plans.client !== 'chronic'){
+      toast(t('refillsChronicFeature'));
+      S.view = 'account'; render(); return;
+    }
+    const sel = document.getElementById('refillDrug');
+    if (!sel) return;
+    if (S.refills.some(r => r.drugId === sel.value)){ toast(t('refillsAlready')); return; }
+    S.refills.push({ drugId: sel.value, every: 30, next: Date.now() + 30 * DAY_MS, auto: true });
+    save(); toast(t('refillsTracked')); render();
+  }
+  else if (a === 'toggleRefill'){
+    if (S.plans.client !== 'chronic'){
+      toast(t('refillsChronicFeature'));
+      S.view = 'account'; render(); return;
+    }
+    const r = S.refills.find(x => x.drugId === el.dataset.id);
+    if (r){ r.auto = !r.auto; save(); render(); }
+  }
+  else if (a === 'role'){ captureAuth(); S.role = el.dataset.r; render(); }
+  else if (a === 'lang'){
+    if (!S.user) captureAuth();
+    LANG = LANG === 'en' ? 'fr' : 'en';
+    S.lang = LANG; save(); render();
+  }
+  else if (a === 'signin'){
+    const name = (document.getElementById('inName').value || '').trim();
+    const email = (document.getElementById('inEmail').value || '').trim();
+    if (!name || !email.includes('@')){ toast(t('authError')); return; }
+    S.user = { name, email };
+    S.view = NAV_BY_ROLE[S.role][0].v;
+    S.tmpName = ''; S.tmpEmail = '';
+    save(); render();
+  }
+  else if (a === 'signout'){ S.user = null; save(); render(); }
+});
+
+root.addEventListener('input', e => {
+  if (e.target.id === 'q'){
+    S.query = e.target.value;
+    const list = document.getElementById('druglist');
+    if (list) list.innerHTML = cDrugList();
+  }
+  else if (e.target.id === 'stockq'){
+    S.stockQuery = e.target.value;
+    const list = document.getElementById('stocklist');
+    if (list){
+      const p = PHARMACIES.find(x => x.id === S.pharmacyId);
+      const q = S.stockQuery.trim().toLowerCase();
+      const filtered = q
+        ? DRUGS.filter(d => (d.name + ' ' + d.molecule).toLowerCase().includes(q))
+        : DRUGS;
+      const reservedFor = id =>
+        S.orders.filter(o => o.pid === p.id && o.drugId === id && o.status === 'Reserved').length;
+      list.innerHTML = stockListHTML(filtered, p, reservedFor);
+    }
+  }
+});
+
+root.addEventListener('change', e => {
+  if (e.target.id === 'csvFile'){
+    const f = e.target.files && e.target.files[0];
+    if (f) handleFile(f);
+    e.target.value = '';
+  }
+  else if (e.target.dataset && e.target.dataset.qty){
+    const d = DRUGS.find(x => x.id === e.target.dataset.qty);
+    if (d){
+      setStock(S.pharmacyId, d.id, parseInt(e.target.value, 10) || 0);
+      render();
+    }
+  }
+  else if (e.target.id === 'phSwitch'){
+    S.pharmacyId = e.target.value; save(); render();
+  }
+});
+
+/* drag & drop */
+root.addEventListener('dragover', e => {
+  const dz = e.target.closest('#dropzone');
+  if (dz){ e.preventDefault(); dz.classList.add('over'); }
+});
+root.addEventListener('dragleave', e => {
+  const dz = e.target.closest('#dropzone');
+  if (dz) dz.classList.remove('over');
+});
+root.addEventListener('drop', e => {
+  const dz = e.target.closest('#dropzone');
+  if (dz){
+    e.preventDefault();
+    dz.classList.remove('over');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  }
+});
+
+render();
+</script>
+</body>
+</html>
